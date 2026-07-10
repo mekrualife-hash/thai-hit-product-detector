@@ -17,7 +17,9 @@
 - 泰国需求、内容热度、竞争强度、风险系数可视化
 - 推荐动作：立即测试 / 小批量验证 / 观察一周 / 先排风险 / 放弃
 - 当前筛选榜单 CSV 导出
+- 普通商品链接和平台商品 ID 展示
 - 抖音 / 淘宝 / 拼多多服务端 API 适配层
+- 本地 Chrome 自动浏览器采集脚本
 - 内置示例数据，clone 后可直接运行
 
 ## 机会分逻辑
@@ -60,13 +62,15 @@ npm test
 支持的核心表头：
 
 ```csv
-title,thaiName,category,platform,sourceRank,weeklySales,weeklyGrowth,viewsGrowth,sourcePriceCny,thaiMarketPriceThb,landedCostThb,contentHeat,thaiDemand,competition,risk,weightKg,leadTimeDays,supplier,sellPoints,risks,tags
+title,thaiName,category,platform,sourceRank,sourceItemId,sourceUrl,weeklySales,weeklyGrowth,viewsGrowth,sourcePriceCny,thaiMarketPriceThb,landedCostThb,contentHeat,thaiDemand,competition,risk,weightKg,leadTimeDays,supplier,sellPoints,risks,tags
 ```
 
 说明：
 
 - `category` 支持 `厨具`、`女装`，英文 `kitchen`、`women` 也会自动识别。
 - `platform` 支持 `抖音`、`拼多多`、`淘宝`，英文或缩写会自动识别。
+- `sourceUrl` 是普通商品链接，详情页会显示可点击按钮。
+- `sourceItemId` 是平台商品 ID，API 或浏览器采集没有 URL 时至少保留 ID。
 - `contentHeat`、`thaiDemand`、`competition`、`risk` 使用 0-100 分。
 - `sellPoints`、`risks`、`tags` 可用 `;` 分隔多个值。
 
@@ -130,6 +134,33 @@ DOUYIN_ACCESS_TOKEN=
 - 三个平台的开放 API 都需要应用审核、权限开通和签名校验。
 - 官方 API 返回的是“授权范围内的数据”，不是天然的全网爆品情报。
 - 如果你要每周实时爆品，需要把官方 API、第三方榜单数据、手动导出 CSV 和泰国竞品数据一起跑分。
+
+## 自动浏览器采集普通商品链接
+
+项目内置一个本地 Chrome 采集器，会打开平台搜索页或你指定的页面，自动滚动并提取页面中可见的商品标题、价格、商品 ID 和普通商品链接，输出为看板可导入的 CSV。
+
+示例：
+
+```bash
+npm run collect:browser -- --platform=taobao --category=厨具 --keyword=厨房工具 --limit=80
+npm run collect:browser -- --platform=pinduoduo --category=女装 --keyword=防晒衣 --limit=80
+npm run collect:browser -- --platform=douyin --category=厨具 --keyword=空气炸锅 --limit=50
+```
+
+也可以采集一个你已经打开/确认可访问的页面：
+
+```bash
+npm run collect:browser -- --platform=taobao --category=女装 --url="https://s.taobao.com/search?q=防晒衣" --out=data/taobao-sunwear.csv
+```
+
+输出文件默认在 `data/collected-*.csv`，它包含 `sourceUrl`，导入看板后详情页会出现“打开原始商品”按钮。
+
+采集边界：
+
+- 只采集页面上已经可见的普通商品链接，不绕过验证码、登录墙、付费墙或风控。
+- 第一次运行会使用项目内的 `.browser-profile` Chrome 用户目录；如果平台要求登录，需要你在弹出的 Chrome 里自行登录一次。
+- 页面结构经常变化，采集结果需要人工抽查。
+- 抖音网页商品链接不稳定，最好使用你能打开的抖音电商/精选联盟/抖店页面 URL 通过 `--url` 指定采集。
 
 官方入口：
 

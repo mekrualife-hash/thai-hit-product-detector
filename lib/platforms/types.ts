@@ -4,6 +4,8 @@ export type PlatformId = "douyin" | "pinduoduo" | "taobao";
 
 export type ProductCandidate = {
   id: string;
+  sourceItemId?: string;
+  sourceUrl?: string;
   title: string;
   thaiName: string;
   category: CategoryName;
@@ -25,7 +27,6 @@ export type ProductCandidate = {
   sellPoints: string[];
   risks: string[];
   tags: string[];
-  sourceUrl?: string;
 };
 
 export type FetchOptions = {

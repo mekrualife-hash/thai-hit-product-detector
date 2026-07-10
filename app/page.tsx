@@ -8,6 +8,8 @@ type Action = "立即测试" | "小批量验证" | "观察一周" | "先排风�
 
 type Product = {
   id: string;
+  sourceItemId?: string;
+  sourceUrl?: string;
   title: string;
   thaiName: string;
   category: Category;
@@ -417,6 +419,8 @@ function parseProductsCsv(text: string): Product[] {
 
     return {
       id: `csv-${Date.now()}-${index}`,
+      sourceItemId: pick(row, ["sourceItemId", "itemId", "goodsId", "productId", "商品ID", "商品id"]),
+      sourceUrl: pick(row, ["sourceUrl", "productUrl", "itemUrl", "goodsUrl", "商品链接", "产品链接", "链接"]),
       title,
       thaiName: pick(row, ["thaiName", "thai_name", "泰语名", "泰文标题"]) || "待生成泰语标题",
       category,
@@ -450,6 +454,8 @@ function buildCsv(rows: RankedProduct[]) {
     "platform",
     "title",
     "thaiName",
+    "sourceItemId",
+    "sourceUrl",
     "weeklySales",
     "weeklyGrowth",
     "viewsGrowth",
@@ -478,6 +484,8 @@ function buildCsv(rows: RankedProduct[]) {
         row.platform,
         row.title,
         row.thaiName,
+        row.sourceItemId ?? "",
+        row.sourceUrl ?? "",
         row.weeklySales,
         row.weeklyGrowth,
         row.viewsGrowth,
@@ -873,6 +881,20 @@ export default function Home() {
               <div>
                 <span>内容增长</span>
                 <strong>+{selectedProduct.viewsGrowth}%</strong>
+              </div>
+              <div className="detail-grid__wide">
+                <span>普通商品链接</span>
+                {selectedProduct.sourceUrl ? (
+                  <a href={selectedProduct.sourceUrl} target="_blank" rel="noreferrer">
+                    打开原始商品
+                  </a>
+                ) : (
+                  <strong>暂无链接</strong>
+                )}
+              </div>
+              <div className="detail-grid__wide">
+                <span>平台商品 ID</span>
+                <strong>{selectedProduct.sourceItemId || selectedProduct.id}</strong>
               </div>
             </div>
 

@@ -86,6 +86,7 @@ export function asText(value: unknown, fallback = "") {
 
 export function estimateProduct(input: {
   id: string;
+  sourceItemId?: string;
   title: string;
   category: CategoryName;
   platform: PlatformName;
@@ -104,6 +105,8 @@ export function estimateProduct(input: {
 
   return {
     id: input.id,
+    sourceItemId: input.sourceItemId,
+    sourceUrl: input.sourceUrl,
     title: input.title,
     thaiName: "待生成泰语标题",
     category: input.category,
@@ -125,6 +128,5 @@ export function estimateProduct(input: {
     sellPoints: ["官方 API 拉取", "需要结合泰国竞品价格复核", "适合进入小样评估池"],
     risks: ["官方接口不等于全网实时爆品榜", "销量/热度字段依平台授权和返回字段而定"],
     tags: [input.platform, input.category, ...(input.tags ?? [])],
-    sourceUrl: input.sourceUrl,
   };
 }

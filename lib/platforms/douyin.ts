@@ -12,6 +12,10 @@ type DouyinProduct = {
   price?: string | number;
   sell_num?: string | number;
   shop_name?: string;
+  product_url?: string;
+  detail_url?: string;
+  share_url?: string;
+  url?: string;
 };
 
 function normalizeItems(payload: unknown): DouyinProduct[] {
@@ -82,6 +86,7 @@ export const douyinAdapter: PlatformAdapter = {
         products: items.slice(0, options.limit).map((item, index) =>
           estimateProduct({
             id: `douyin-${asText(item.product_id_str ?? String(item.product_id ?? ""), `${Date.now()}-${index}`)}`,
+            sourceItemId: asText(item.product_id_str ?? String(item.product_id ?? ""), ""),
             title: asText(item.name ?? item.title, "抖店 API 商品"),
             category: options.category,
             platform: this.name,
@@ -89,6 +94,7 @@ export const douyinAdapter: PlatformAdapter = {
             sourcePriceCny: asNumber(item.price, 0) / 100,
             weeklySales: asNumber(item.sell_num, 0),
             supplier: asText(item.shop_name, "抖店开放平台"),
+            sourceUrl: item.product_url || item.detail_url || item.share_url || item.url,
             tags: ["授权店铺商品", "非全网榜单"],
             risk: options.category === "女装" ? 50 : 42,
           }),

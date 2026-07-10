@@ -12,6 +12,9 @@ type PddGoods = {
   sales_tip?: string | number;
   merchant_name?: string;
   goods_desc?: string;
+  goods_url?: string;
+  mobile_url?: string;
+  short_url?: string;
 };
 
 function normalizeItems(payload: unknown): PddGoods[] {
@@ -69,6 +72,7 @@ export const pinduoduoAdapter: PlatformAdapter = {
         products: items.slice(0, options.limit).map((item, index) =>
           estimateProduct({
             id: `pdd-${asText(item.goods_sign ?? String(item.goods_id ?? ""), `${Date.now()}-${index}`)}`,
+            sourceItemId: asText(String(item.goods_id ?? item.goods_sign ?? ""), ""),
             title: asText(item.goods_name, "拼多多 API 商品"),
             category: options.category,
             platform: this.name,
@@ -76,6 +80,11 @@ export const pinduoduoAdapter: PlatformAdapter = {
             sourcePriceCny: asNumber(item.min_group_price, 0) / 100,
             weeklySales: asNumber(item.sales_tip, 0),
             supplier: asText(item.merchant_name, "拼多多开放平台"),
+            sourceUrl:
+              item.goods_url ||
+              item.mobile_url ||
+              item.short_url ||
+              (item.goods_id ? `https://mobile.yangkeduo.com/goods.html?goods_id=${item.goods_id}` : undefined),
             tags: ["多多进宝", "销量排序"],
           }),
         ),

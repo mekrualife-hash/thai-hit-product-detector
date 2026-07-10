@@ -41,3 +41,5 @@ next-env.d.ts
 /.wrangler/
 /outputs/
 /work/
+/.browser-profile/
+/data/collected-*.csv

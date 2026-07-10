@@ -11,6 +11,7 @@ type TaobaoMaterialItem = {
   volume?: string | number;
   shop_title?: string;
   item_url?: string;
+  click_url?: string;
 };
 
 function normalizeItems(payload: unknown): TaobaoMaterialItem[] {
@@ -72,6 +73,7 @@ export const taobaoAdapter: PlatformAdapter = {
         products: items.slice(0, options.limit).map((item, index) =>
           estimateProduct({
             id: `taobao-${asText(String(item.item_id ?? ""), `${Date.now()}-${index}`)}`,
+            sourceItemId: asText(String(item.item_id ?? ""), ""),
             title: asText(item.title, "淘宝 API 商品"),
             category: options.category,
             platform: this.name,
@@ -79,7 +81,10 @@ export const taobaoAdapter: PlatformAdapter = {
             sourcePriceCny: asNumber(item.zk_final_price, 0),
             weeklySales: asNumber(item.volume, 0),
             supplier: asText(item.shop_title, "淘宝开放平台"),
-            sourceUrl: item.item_url,
+            sourceUrl:
+              item.item_url ||
+              item.click_url ||
+              (item.item_id ? `https://item.taobao.com/item.htm?id=${item.item_id}` : undefined),
             tags: ["淘宝客", "物料搜索"],
           }),
         ),

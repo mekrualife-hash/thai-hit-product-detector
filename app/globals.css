@@ -545,6 +545,21 @@ h1 {
   font-size: 18px;
 }
 
+.detail-grid a {
+  color: var(--accent-strong);
+  font-weight: 900;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.detail-grid a:hover {
+  text-decoration: underline;
+}
+
+.detail-grid__wide {
+  grid-column: 1 / -1;
+}
+
 .bars,
 .platform-bars {
   display: grid;
