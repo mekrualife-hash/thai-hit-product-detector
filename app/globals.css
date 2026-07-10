@@ -189,7 +189,7 @@ h1 {
 
 .control-strip {
   display: grid;
-  grid-template-columns: minmax(360px, 0.82fr) minmax(0, 1.18fr);
+  grid-template-columns: minmax(360px, 0.9fr) minmax(360px, 1.1fr);
   gap: 16px;
   margin-top: 18px;
 }
@@ -244,18 +244,66 @@ h1 {
   background: transparent;
 }
 
+.button:disabled {
+  cursor: progress;
+  opacity: 0.68;
+}
+
 .button input {
   display: none;
 }
 
 .filters {
   display: grid;
+  grid-column: 1 / -1;
   grid-template-columns: minmax(180px, 1.35fr) repeat(4, minmax(120px, 1fr));
   gap: 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: rgba(255, 253, 248, 0.88);
   padding: 14px;
+}
+
+.api-card {
+  gap: 14px;
+}
+
+.api-status-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.api-status {
+  display: grid;
+  gap: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 10px;
+}
+
+.api-status small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.api-status em {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1.4;
+}
+
+.api-status--ok {
+  border-color: #b8dfcc;
+  background: #f2fbf6;
+}
+
+.api-status--error,
+.api-status--missing_env {
+  border-color: #edc7a7;
+  background: #fff8f1;
 }
 
 .filters label {

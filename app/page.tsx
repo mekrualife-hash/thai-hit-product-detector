@@ -38,6 +38,18 @@ type RankedProduct = Product & {
   signal: string;
 };
 
+type PlatformApiResult = {
+  platform: Platform;
+  platformId: "douyin" | "pinduoduo" | "taobao";
+  method: string;
+  status: "ok" | "missing_env" | "error";
+  message: string;
+  docsUrl: string;
+  missingEnv: string[];
+  rawCount: number;
+  products: Product[];
+};
+
 const sampleProducts: Product[] = [
   {
     id: "dy-kitchen-001",
@@ -492,6 +504,9 @@ export default function Home() {
   const [sortKey, setSortKey] = useState<"score" | "margin" | "growth" | "risk">("score");
   const [query, setQuery] = useState("");
   const [importMessage, setImportMessage] = useState("当前使用内置示例数据，可导入自己的平台导出表。");
+  const [apiResults, setApiResults] = useState<PlatformApiResult[]>([]);
+  const [apiLoading, setApiLoading] = useState(false);
+  const [apiMessage, setApiMessage] = useState("官方 API 已接入服务端适配层，配置环境变量后可直接拉取。");
 
   const products = uploadedProducts.length ? uploadedProducts : sampleProducts;
 
@@ -592,6 +607,52 @@ export default function Home() {
     URL.revokeObjectURL(url);
   }
 
+  async function fetchPlatformProducts() {
+    setApiLoading(true);
+    setApiMessage("正在调用平台 API...");
+
+    try {
+      const search = new URLSearchParams({
+        platform:
+          platformFilter === "抖音"
+            ? "douyin"
+            : platformFilter === "拼多多"
+              ? "pinduoduo"
+              : platformFilter === "淘宝"
+                ? "taobao"
+                : "all",
+        category: categoryFilter === "女装" ? "女装" : "厨具",
+        keyword: query.trim(),
+        limit: "30",
+      });
+      const response = await fetch(`/api/platform-products?${search.toString()}`);
+      const payload = (await response.json()) as {
+        products: Product[];
+        results: PlatformApiResult[];
+      };
+
+      setApiResults(payload.results);
+
+      if (payload.products.length) {
+        setUploadedProducts(payload.products);
+        setSelectedId(payload.products[0].id);
+        setImportMessage(`已从官方 API 适配层导入 ${payload.products.length} 个商品。`);
+        setApiMessage("API 拉取完成，榜单已切换为平台返回数据。");
+      } else {
+        const missing = payload.results.flatMap((result) => result.missingEnv);
+        setApiMessage(
+          missing.length
+            ? `API 已接入，但还缺少环境变量：${Array.from(new Set(missing)).join(", ")}。`
+            : "API 已调用，但本次没有返回可用商品。",
+        );
+      }
+    } catch (error) {
+      setApiMessage(error instanceof Error ? error.message : "API 调用失败。");
+    } finally {
+      setApiLoading(false);
+    }
+  }
+
   return (
     <main className="app-shell">
       <section className="hero">
@@ -664,6 +725,29 @@ export default function Home() {
               恢复示例
             </button>
           </div>
+        </div>
+
+        <div className="upload-card api-card">
+          <div>
+            <strong>平台 API</strong>
+            <span>{apiMessage}</span>
+          </div>
+          <div className="button-row">
+            <button className="button button--primary" type="button" onClick={fetchPlatformProducts} disabled={apiLoading}>
+              {apiLoading ? "拉取中..." : "拉取抖音 / 淘宝 / 拼多多"}
+            </button>
+          </div>
+          {apiResults.length ? (
+            <div className="api-status-list" aria-label="API 接入状态">
+              {apiResults.map((result) => (
+                <span className={`api-status api-status--${result.status}`} key={result.platformId}>
+                  <b>{result.platform}</b>
+                  <small>{result.method}</small>
+                  <em>{result.message}</em>
+                </span>
+              ))}
+            </div>
+          ) : null}
         </div>
 
         <div className="filters">
@@ -871,7 +955,7 @@ export default function Home() {
           </div>
           <div className="connector-list">
             <span><b>CSV 上传</b><small>已可用，适合每周人工导出后跑分</small></span>
-            <span><b>抖音 / 淘宝 / 拼多多 API</b><small>预留适配层，需要账号授权或第三方数据源</small></span>
+            <span><b>抖音 / 淘宝 / 拼多多 API</b><small>已接入服务端适配层，需要在环境变量里配置各平台应用凭证</small></span>
             <span><b>Shopee / Lazada TH 对标</b><small>可用泰国竞品表导入，后续接 API</small></span>
           </div>
         </article>

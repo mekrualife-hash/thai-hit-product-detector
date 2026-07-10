@@ -17,6 +17,7 @@
 - 泰国需求、内容热度、竞争强度、风险系数可视化
 - 推荐动作：立即测试 / 小批量验证 / 观察一周 / 先排风险 / 放弃
 - 当前筛选榜单 CSV 导出
+- 抖音 / 淘宝 / 拼多多服务端 API 适配层
 - 内置示例数据，clone 后可直接运行
 
 ## 机会分逻辑
@@ -79,6 +80,62 @@ title,thaiName,category,platform,sourceRank,weeklySales,weeklyGrowth,viewsGrowth
 - 人工风险：仿牌、食品接触材料、电器认证、服装尺码和退货风险
 
 如果后续拿到 API 授权，可以把 CSV 导入替换为定时任务或平台适配器。
+
+## 官方 API 接入
+
+项目已经内置三家平台的服务端适配器，统一入口是：
+
+```text
+GET /api/platform-products?platform=all&category=厨具&keyword=厨房工具&limit=30
+```
+
+也可以指定单个平台：
+
+```text
+platform=douyin
+platform=taobao
+platform=pinduoduo
+```
+
+配置凭证：
+
+```bash
+cp .env.example .env.local
+```
+
+需要填写的变量：
+
+```bash
+TAOBAO_APP_KEY=
+TAOBAO_APP_SECRET=
+TAOBAO_ADZONE_ID=
+
+PDD_CLIENT_ID=
+PDD_CLIENT_SECRET=
+PDD_PID=
+
+DOUYIN_APP_KEY=
+DOUYIN_APP_SECRET=
+DOUYIN_ACCESS_TOKEN=
+```
+
+已接入的官方方法：
+
+- 淘宝：`taobao.tbk.dg.material.optional`，用于淘宝客物料搜索，按销量排序后映射为候选商品。
+- 拼多多：`pdd.ddk.goods.search`，用于多多进宝商品搜索，按销量排序后映射为候选商品。
+- 抖音：`product.listV2`，用于抖店授权店铺商品列表。注意：抖店官方开放接口偏店铺经营能力，不等同于全网实时爆品榜。
+
+重要限制：
+
+- 三个平台的开放 API 都需要应用审核、权限开通和签名校验。
+- 官方 API 返回的是“授权范围内的数据”，不是天然的全网爆品情报。
+- 如果你要每周实时爆品，需要把官方 API、第三方榜单数据、手动导出 CSV 和泰国竞品数据一起跑分。
+
+官方入口：
+
+- 抖店开放平台：https://op.jinritemai.com/docs/api-docs
+- 淘宝开放平台：https://developer.alibaba.com/docs/doc.htm?articleId=73&docType=1&treeId=1
+- 拼多多开放平台：https://open.pinduoduo.com/
 
 ## 适合的运营流程
 

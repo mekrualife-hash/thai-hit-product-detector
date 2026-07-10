@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-async function render() {
+async function fetchPath(pathname) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request("http://localhost/", {
+    new Request(`http://localhost${pathname}`, {
       headers: { accept: "text/html" },
     }),
     {
@@ -21,6 +21,10 @@ async function render() {
       passThroughOnException() {},
     },
   );
+}
+
+async function render() {
+  return fetchPath("/");
 }
 
 test("server-renders the product detector shell", async () => {
@@ -50,4 +54,19 @@ test("removes starter preview imports and metadata", async () => {
   assert.doesNotMatch(layout, /Starter Project|codex-preview/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
   assert.match(packageJson, /thai-hit-product-detector/);
+});
+
+test("reports platform API connector status without credentials", async () => {
+  const response = await fetchPath("/api/platform-products?platform=all&category=厨具&limit=5");
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /^application\/json\b/i);
+
+  const payload = await response.json();
+  assert.equal(payload.results.length, 3);
+  assert.deepEqual(
+    payload.results.map((result) => result.platform).sort(),
+    ["抖音", "拼多多", "淘宝"].sort(),
+  );
+  assert.ok(payload.results.every((result) => result.status === "missing_env"));
+  assert.ok(payload.results.every((result) => result.method));
 });
